@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="../css/style.css">
+
+        <title>générateur exercice sur les équations différentielles d'ordre 2</title>
+    </head>
+    <body>
+	
+		<style>
+			table {
+				border : solid 1px white;
+			}
+			
+			td {
+				border : solid 1px white;
+				width:200px;
+				height:40px;
+				text-align:center;
+			}
+
+			body{
+				font-size: 1.5em;
+			}
+			
+			.cache {
+				display:none;
+			}
+			
+			sub, sup {
+				font-size : 0.5em;
+			}
+			
+
+			#affiche {
+			margin:25px 0px 25px 0px;
+			}
+			
+			#reponse .big {
+				font-size: 1em;
+			}
+			
+		@media screen and (min-width: 795px) {
+			body{
+				font-size: 1em;
+				}
+			}				
+			
+		</style>
+		<header>
+			<p><a href="https://maristudy.github.io/MathGretaBTS_CPRP/"> gitpage </a> </p>
+		</header>
+		<main>
+		
+
+			<a href="../index.html">Retour à l'accueil</a>
+			<div id="enonces" class="enonces">
+			</div>
+
+			<p id="affiche">Afficher la réponse</p>
+			<div id="reponses" class="cache">
+			
+			</div>
+
+		</main>
+		<footer>
+
+		</footer>
+		
+		<script>
+			
+    function entierAleatoire(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+   function creerCasRacinesReelles() {
+      let r1, r2;
+      do {
+        r1 = entierAleatoire(-4, 3);
+        r2 = entierAleatoire(-3, 4);
+      } while (r1 === r2);
+
+      const aCoeff = entierAleatoire(1, 4);   // coefficient de y''
+      const A = entierAleatoire(1, 4);
+      const B = entierAleatoire(-4, 4);
+      const bCoeff = -aCoeff * (r1 + r2);     // coefficient de y'
+      const cCoeff = aCoeff * r1 * r2;        // coefficient de y
+      const y0 = A + B;                       // y(0) = A + B
+      const yprime0 = r1 * A + (r2 - r1) * B;
+
+      const correction =
+        " Équation caractéristique : " + termeDevant(aCoeff) + "  " +  termeSigne(bCoeff, "r") + " + " + cCoeff + " = 0. <br>"+
+		"Discriminant : Δ = b<sup>2</sup> - 4 <sub>x</sub> a <sub>x</sub> c <br>" +
+        "Δ = " + termeDelta(bCoeff, cCoeff, aCoeff) + "<br>"+
+        "Δ est positif.<br>"+
+		"Nous avons 2 racines réelles : r₁ = ((-b)+((Δ)^0.5) )/ (2a) = " + r1 + " et r₂ = ((-b)-((Δ)^0.5) )/ (2a) = " + r2 + ".<br>" +
+        " Solution générale : y(t) = A e<sup>r1 t</sup> + B e<sup> r2 t</sup>.<br>" +
+		" Solution générale : y(t) = A e<sup>" + r1 + "t</sup> + B e<sup>" + r2 + "t</sup>.<br>" +
+        " y'(t) = " + r1 + "A e<sup>" + r1 + "t</sup> " + (r2 >= 0 ? "+ " : "− ") + Math.abs(r2) + "B e<sup>" + r2 + "t</sup>.<br>" +
+        " Conditions initiales : y(0) = "+ y0 +" et y'(0) = " + yprime0+ " <br>donc A + B = " + y0 +" <br>donc "+r1 + "A + " + r2 + "B = " + yprime0 + ". <br>Donc A = " + A + " et B = " + B + ".<br>" +
+        " La solution qui vérifie les conditions initiales est y(t) = " + A + " e<sup>" + r1 + "t</sup> " + (B >= 0 ? "+ " : "− ") + Math.abs(B) + " e<sup>" + r2 + "t<br>";
+
+      return {
+        titre: "Exercice — deux racines réelles distinctes",
+        classe: "positif",
+        enonce: equationTexte(aCoeff, bCoeff, cCoeff, y0, yprime0),
+        correction: correction
+      };
+    }
+
+   function creerCasRacineDouble() {
+      const r0 = entierAleatoire(-3, 3) || 1;   // évite r0 = 0
+      const aCoeff = entierAleatoire(1, 4);     // coefficient de y''
+      const A = entierAleatoire(1, 4);
+      const B = entierAleatoire(-5, 5);
+      const bCoeff = -2 * aCoeff * r0;
+      const cCoeff = aCoeff * r0 * r0;
+      const y0 = A;
+      const yprime0 = r0 * A + B;
+
+      const correction =
+        " Équation caractéristique : " + termeDevant(aCoeff) + "  " +  termeSigne(bCoeff, "r") + " + " + cCoeff + " = 0. <br>"+
+		"Discriminant : Δ = b<sup>2</sup> - 4 <sub>x</sub> a <sub>x</sub> c <br>" +
+        "Δ = " + termeDelta(bCoeff, cCoeff, aCoeff) + "<br>"+
+		"Δ est nul.<br>On a une solution réelle. <br>"+
+		"r₀ = ( - b ) / ( 2 a ) = " + r0 + "<br>" +
+        " Solution générale : y(t) = (A + B t) e<sup>r0 t</sup>.<br>" +
+        " Solution générale : y(t) = (A + B t) e<sup>" + r0 + "t</sup>.<br>" + 
+		"  y'(t) = (B + " + r0 + " (A + B t)) e<sup>" + r0 + "t</sup>.<br>" +
+        " Conditions initiales : y(0) = "+A+" et y'(0) = "+yprime0+" <br>"+
+		"donc A = " + A + " <br> et B + " + r0 + " A = "+yprime0+"<br> Donc A = " + A + " et B = " + B + ".<br>" +
+        "La solution qui vérifie les conditions initiales est y(t) = (" + A + " " + (B >= 0 ? "+ " : "− ") + Math.abs(B) + "t) e<sup>" + r0 + "t<br>";
+
+      return {
+        titre: "Exercice — racine double",
+        classe: "nul",
+        enonce: equationTexte(aCoeff, bCoeff, cCoeff, y0, yprime0),
+        correction: correction
+      };
+    }
+
+   function creerCasRacinesComplexes() {
+      const alpha = entierAleatoire(-2, 2);
+      let beta;
+      do { beta = entierAleatoire(-3, 3); } while (beta === 0 || beta === 1);
+      if (beta < 0) beta = -beta;               // β > 0 par convention
+
+      const aCoeff = entierAleatoire(1, 4);     // coefficient de y''
+      const A = entierAleatoire(-4, 4) || 1;
+      const B = entierAleatoire(-4, 4) || 2;
+      const bCoeff = -2 * aCoeff * alpha;
+      const cCoeff = aCoeff * (alpha * alpha + beta * beta);
+      const y0 = A;
+      const yprime0 = alpha * A + beta * B;
+
+      const correction =
+        "Équation caractéristique : " + termeDevant(aCoeff) + termeSigne(bCoeff, "r") + " + " + cCoeff + " = 0. <br>"+
+		"Discriminant : Δ = b<sup>2</sup> - 4 <sub>x</sub> a <sub>x</sub> c <br>" +
+        "Δ = " + termeDelta(bCoeff, cCoeff, aCoeff) + "<br>"+
+        "On a Δ qui est négatif. <br>Nous avons 2 racines complexes. Nous calculons alpha et béta. <br>alpha = -(b)/2a = "+alpha+"<br>beta = ((-Δ) ^0.5 ) / 2a = " +beta+".<br>" +
+        "Solution générale : y(t) = e<sup> alpha t</sup> " + "(A cos( beta t) + B sin( beta t)).<br>" +
+        "Solution générale : y(t) = e<sup>" + alpha + "t</sup> " + "(A cos(" + beta + "t) + B sin(" + beta + "t)).<br>" +
+        " y'(t) = e<sup>" + alpha + "t</sup> (" + "(" + alpha + "A + " + beta + "B) cos(" + beta + "t) + (" + alpha + "B − " + beta + "A) sin(" + beta + "t)).<br>" +
+        "Conditions initiales : y(0) = "+A+ " et y'(0) = "+yprime0+" donc <br> A = "+A+" et <br>" + alpha + "A + " + beta + "B = " + yprime0 + "<br>"+
+		" donc A = " + A + " et  B = " + B + ".<br>" +
+        "La solution qui vérifie les conditions initiales est y(t) = e<sup>" + alpha + "t</sup> (" + A + " cos(" + beta + "t) " + (B >= 0 ? "+ " : "− ") + Math.abs(B) + " sin(" + beta + "t))<br>";
+
+      return {
+        titre: "Exercice — racines complexes (oscillations amorties)",
+        classe: "negatif",
+        enonce: equationTexte(aCoeff, bCoeff, cCoeff, y0, yprime0),
+        correction: correction
+      };
+    }
+
+    function termeSigne(coefficient, variable) {
+      if (coefficient === 0) return "";
+      const signe = (coefficient > 0) ? "+" : "−";
+      const valeur = Math.abs(coefficient);
+      return " " + signe + " " + (valeur === 1 ? "" : valeur+" ") + (variable ? variable : "");
+    }
+
+    // Terme de tête : "3r²" si a = 3, "r²" si a = 1
+    function termeDevant(a) {
+      return (a === 1) ? "r²" : a + " r²";
+    }
+
+    // Affiche le calcul du discriminant : b² − 4·a·c = valeur
+    function termeDelta(b, c, a) {
+      return "(" + b + ")² − 4 (" + a + " x " + c + ") = " + (b * b - 4 * a * c);
+    }
+
+    // Énoncé complet : équation + conditions initiales
+    function equationTexte(a, b, c, y0, yprime0) {
+      let eq = (a === 1 ? "" : a + " ") + "y''" + termeSigne(b, "y'") + termeSigne(c, "y") + " = 0";
+      return "" + eq + " avec y(0) = " + y0 + " et y'(0) = " + yprime0 + "<br>" +
+             "(0.5) écrire l\'équation caractéristique  :  <br><br><br>" +
+			 "(0.5) Calculer Δ en indiquant sa formule : <br><br><br>"+
+			"(0.5) Quel est le signe de Δ ? <br><br><br>"+
+			"(0.5) Quelle est la forme générale de la solution (en précisant les variables et leurs formules) ? <br><br><br><br><br>"+
+			"(0.5) Calculer les solutions de l'équation : <br><br><br>"+
+			"(0.5) Calculer la dérivée de la solution : <br><br> <br><br><br><br>"+
+			"(0.5) Quelles équations obtenez-vous avec les conditions initiales ? <br><br><br><br><br>"+
+			"(0.5) Quelle est la solution de l'équation qui vérifie les conditions particulières données (calcul + phrase réponse) ? <br><br>";
+    }   
+	
+	function melanger(tableau) {
+      for (let i = tableau.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const echange = tableau[i];
+        tableau[i] = tableau[j];
+        tableau[j] = echange;
+      }
+      return tableau;
+    }
+
+    /* ---------------------------------------------------------------
+       AFFICHAGE
+       --------------------------------------------------------------- */
+    function afficherSerie() {
+      const exercices = melanger([
+        creerCasRacinesReelles(),    // Δ > 0
+        creerCasRacineDouble(),      // Δ = 0
+        creerCasRacinesComplexes()   // Δ < 0
+      ]);
+
+      const enonces = document.getElementById("enonces");
+	  const corriges = document.getElementById("reponses");
+
+      exercices.forEach(function (exo, index) {
+        const enonce = document.createElement("p");
+        enonce.innerHTML = "<b>Exercice " + (index + 1) + "</b><br>" + exo.enonce  ;
+        enonces.appendChild(enonce);
+		
+		const corrige = document.createElement("p");
+        corrige.innerHTML = "<b>correction exercice " + (index + 1) + "</b><br>" +exo.correction;		
+		corriges.appendChild(corrige);
+		
+      });
+    }
+
+    afficherSerie();
+
+
+
+			affiche=document.getElementById("affiche");
+			affiche.addEventListener("click",() => {
+				document.getElementById("reponses").classList.toggle("cache");
+		
+			});
+			
+		</script>
+		
+	</body>
+</html>
